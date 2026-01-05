@@ -29,6 +29,24 @@ export function CourtView({ run, onBack }: CourtViewProps) {
 
   const isInQueue = !!userQueueEntry;
 
+  if (!currentUser) {
+    return (
+      <div className="min-h-screen court-pattern">
+        <Header
+          title={run.courtName}
+          subtitle={run.location}
+          showBack
+          onBack={onBack}
+        />
+        <main className="container max-w-lg mx-auto p-4">
+          <div className="text-center py-12 text-muted-foreground">
+            <div className="text-lg">Please log in to view this court</div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen pb-32 court-pattern">
       <Header
@@ -83,7 +101,7 @@ export function CourtView({ run, onBack }: CourtViewProps) {
                 key={entry.id}
                 entry={entry}
                 position={index}
-                isCurrentUser={currentUser ? entry.captain.id === currentUser.id : false}
+                isCurrentUser={entry.captain.id === currentUser.id}
                 onRequestJoin={() => requestToJoin(entry.id)}
               />
             ))}

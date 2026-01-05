@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
 import { QueueEntry, User, JoinRequest } from '@/types';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -9,40 +9,202 @@ const mockUsers: User[] = [
   { id: 'user-4', name: 'Jamal Brown', email: 'jamal@university.edu' },
   { id: 'user-5', name: 'Chris Davis', email: 'chris@university.edu' },
   { id: 'user-6', name: 'Andre Thompson', email: 'andre@university.edu' },
+  { id: 'user-7', name: 'Marcus Johnson', email: 'marcus@university.edu' },
+  { id: 'user-8', name: 'Jordan Smith', email: 'jordan@university.edu' },
+  { id: 'user-9', name: 'Alex Rodriguez', email: 'alex@university.edu' },
+  { id: 'user-10', name: 'Sam Wilson', email: 'sam@university.edu' },
+  { id: 'user-11', name: 'Mike Taylor', email: 'mike@university.edu' },
+  { id: 'user-12', name: 'Kevin Lee', email: 'kevin@university.edu' },
 ];
+
+// Generate initial queue data based on court ID
+function getInitialQueueData(runId: string): QueueEntry[] {
+  const now = Date.now();
+  
+  // Different queue data for different courts
+  if (runId === 'pac-main-1') {
+    return [
+      {
+        id: 'q-pac-main-1-1',
+        runId,
+        captain: mockUsers[0],
+        createdAt: new Date(now - 1000 * 60 * 20),
+        locked: true,
+        maxSize: 4,
+        teamMembers: [
+          { id: 'tm-1', queueEntryId: 'q-pac-main-1-1', user: mockUsers[0], joinedAt: new Date(now - 1000 * 60 * 20) },
+          { id: 'tm-2', queueEntryId: 'q-pac-main-1-1', user: mockUsers[1], joinedAt: new Date(now - 1000 * 60 * 18) },
+          { id: 'tm-3', queueEntryId: 'q-pac-main-1-1', user: mockUsers[2], joinedAt: new Date(now - 1000 * 60 * 15) },
+          { id: 'tm-4', queueEntryId: 'q-pac-main-1-1', user: mockUsers[3], joinedAt: new Date(now - 1000 * 60 * 12) },
+        ],
+      },
+      {
+        id: 'q-pac-main-1-2',
+        runId,
+        captain: mockUsers[4],
+        createdAt: new Date(now - 1000 * 60 * 10),
+        locked: false,
+        maxSize: 4,
+        teamMembers: [
+          { id: 'tm-5', queueEntryId: 'q-pac-main-1-2', user: mockUsers[4], joinedAt: new Date(now - 1000 * 60 * 10) },
+          { id: 'tm-6', queueEntryId: 'q-pac-main-1-2', user: mockUsers[5], joinedAt: new Date(now - 1000 * 60 * 8) },
+        ],
+      },
+      {
+        id: 'q-pac-main-1-3',
+        runId,
+        captain: mockUsers[6],
+        createdAt: new Date(now - 1000 * 60 * 5),
+        locked: false,
+        maxSize: 4,
+        teamMembers: [
+          { id: 'tm-7', queueEntryId: 'q-pac-main-1-3', user: mockUsers[6], joinedAt: new Date(now - 1000 * 60 * 5) },
+        ],
+      },
+    ];
+  } else if (runId === 'pac-main-2') {
+    return [
+      {
+        id: 'q-pac-main-2-1',
+        runId,
+        captain: mockUsers[1],
+        createdAt: new Date(now - 1000 * 60 * 25),
+        locked: true,
+        maxSize: 4,
+        teamMembers: [
+          { id: 'tm-8', queueEntryId: 'q-pac-main-2-1', user: mockUsers[1], joinedAt: new Date(now - 1000 * 60 * 25) },
+          { id: 'tm-9', queueEntryId: 'q-pac-main-2-1', user: mockUsers[2], joinedAt: new Date(now - 1000 * 60 * 22) },
+          { id: 'tm-10', queueEntryId: 'q-pac-main-2-1', user: mockUsers[3], joinedAt: new Date(now - 1000 * 60 * 20) },
+        ],
+      },
+      {
+        id: 'q-pac-main-2-2',
+        runId,
+        captain: mockUsers[7],
+        createdAt: new Date(now - 1000 * 60 * 12),
+        locked: false,
+        maxSize: 4,
+        teamMembers: [
+          { id: 'tm-11', queueEntryId: 'q-pac-main-2-2', user: mockUsers[7], joinedAt: new Date(now - 1000 * 60 * 12) },
+          { id: 'tm-12', queueEntryId: 'q-pac-main-2-2', user: mockUsers[8], joinedAt: new Date(now - 1000 * 60 * 10) },
+          { id: 'tm-13', queueEntryId: 'q-pac-main-2-2', user: mockUsers[9], joinedAt: new Date(now - 1000 * 60 * 8) },
+        ],
+      },
+    ];
+  } else if (runId === 'cif-gym-1') {
+    return [
+      {
+        id: 'q-cif-gym-1-1',
+        runId,
+        captain: mockUsers[0],
+        createdAt: new Date(now - 1000 * 60 * 30),
+        locked: true,
+        maxSize: 4,
+        teamMembers: [
+          { id: 'tm-14', queueEntryId: 'q-cif-gym-1-1', user: mockUsers[0], joinedAt: new Date(now - 1000 * 60 * 30) },
+          { id: 'tm-15', queueEntryId: 'q-cif-gym-1-1', user: mockUsers[1], joinedAt: new Date(now - 1000 * 60 * 28) },
+          { id: 'tm-16', queueEntryId: 'q-cif-gym-1-1', user: mockUsers[2], joinedAt: new Date(now - 1000 * 60 * 25) },
+          { id: 'tm-17', queueEntryId: 'q-cif-gym-1-1', user: mockUsers[3], joinedAt: new Date(now - 1000 * 60 * 22) },
+        ],
+      },
+      {
+        id: 'q-cif-gym-1-2',
+        runId,
+        captain: mockUsers[4],
+        createdAt: new Date(now - 1000 * 60 * 15),
+        locked: false,
+        maxSize: 4,
+        teamMembers: [
+          { id: 'tm-18', queueEntryId: 'q-cif-gym-1-2', user: mockUsers[4], joinedAt: new Date(now - 1000 * 60 * 15) },
+          { id: 'tm-19', queueEntryId: 'q-cif-gym-1-2', user: mockUsers[5], joinedAt: new Date(now - 1000 * 60 * 12) },
+        ],
+      },
+      {
+        id: 'q-cif-gym-1-3',
+        runId,
+        captain: mockUsers[6],
+        createdAt: new Date(now - 1000 * 60 * 8),
+        locked: false,
+        maxSize: 4,
+        teamMembers: [
+          { id: 'tm-20', queueEntryId: 'q-cif-gym-1-3', user: mockUsers[6], joinedAt: new Date(now - 1000 * 60 * 8) },
+        ],
+      },
+      {
+        id: 'q-cif-gym-1-4',
+        runId,
+        captain: mockUsers[7],
+        createdAt: new Date(now - 1000 * 60 * 3),
+        locked: false,
+        maxSize: 4,
+        teamMembers: [
+          { id: 'tm-21', queueEntryId: 'q-cif-gym-1-4', user: mockUsers[7], joinedAt: new Date(now - 1000 * 60 * 3) },
+        ],
+      },
+    ];
+  } else if (runId === 'cif-gym-2') {
+    return [
+      {
+        id: 'q-cif-gym-2-1',
+        runId,
+        captain: mockUsers[2],
+        createdAt: new Date(now - 1000 * 60 * 18),
+        locked: true,
+        maxSize: 4,
+        teamMembers: [
+          { id: 'tm-22', queueEntryId: 'q-cif-gym-2-1', user: mockUsers[2], joinedAt: new Date(now - 1000 * 60 * 18) },
+          { id: 'tm-23', queueEntryId: 'q-cif-gym-2-1', user: mockUsers[3], joinedAt: new Date(now - 1000 * 60 * 16) },
+          { id: 'tm-24', queueEntryId: 'q-cif-gym-2-1', user: mockUsers[4], joinedAt: new Date(now - 1000 * 60 * 14) },
+        ],
+      },
+      {
+        id: 'q-cif-gym-2-2',
+        runId,
+        captain: mockUsers[8],
+        createdAt: new Date(now - 1000 * 60 * 7),
+        locked: false,
+        maxSize: 4,
+        teamMembers: [
+          { id: 'tm-25', queueEntryId: 'q-cif-gym-2-2', user: mockUsers[8], joinedAt: new Date(now - 1000 * 60 * 7) },
+        ],
+      },
+    ];
+  } else if (runId === 'pac-side-1' || runId === 'pac-side-2') {
+    return [
+      {
+        id: `q-${runId}-1`,
+        runId,
+        captain: mockUsers[9],
+        createdAt: new Date(now - 1000 * 60 * 12),
+        locked: false,
+        maxSize: 4,
+        teamMembers: [
+          { id: `tm-${runId}-1`, queueEntryId: `q-${runId}-1`, user: mockUsers[9], joinedAt: new Date(now - 1000 * 60 * 12) },
+          { id: `tm-${runId}-2`, queueEntryId: `q-${runId}-1`, user: mockUsers[10], joinedAt: new Date(now - 1000 * 60 * 10) },
+        ],
+      },
+    ];
+  }
+  
+  // Default: empty queue for other courts
+  return [];
+}
 
 export function useQueue(runId: string) {
   const { user: currentUser } = useAuth();
-  const [queue, setQueue] = useState<QueueEntry[]>([
-    {
-      id: 'q-1',
-      runId,
-      captain: mockUsers[1],
-      createdAt: new Date(Date.now() - 1000 * 60 * 15),
-      locked: true,
-      maxSize: 4,
-      teamMembers: [
-        { id: 'tm-1', queueEntryId: 'q-1', user: mockUsers[1], joinedAt: new Date() },
-        { id: 'tm-2', queueEntryId: 'q-1', user: mockUsers[2], joinedAt: new Date() },
-        { id: 'tm-3', queueEntryId: 'q-1', user: mockUsers[3], joinedAt: new Date() },
-        { id: 'tm-4', queueEntryId: 'q-1', user: mockUsers[4], joinedAt: new Date() },
-      ],
-    },
-    {
-      id: 'q-2',
-      runId,
-      captain: mockUsers[5],
-      createdAt: new Date(Date.now() - 1000 * 60 * 8),
-      locked: false,
-      maxSize: 4,
-      teamMembers: [
-        { id: 'tm-5', queueEntryId: 'q-2', user: mockUsers[5], joinedAt: new Date() },
-      ],
-    },
-  ]);
+  const initialQueue = useMemo(() => getInitialQueueData(runId), [runId]);
+  const [queue, setQueue] = useState<QueueEntry[]>(initialQueue);
 
   const [joinRequests, setJoinRequests] = useState<JoinRequest[]>([]);
   const [userQueueEntry, setUserQueueEntry] = useState<QueueEntry | null>(null);
+
+  // Reset queue when switching courts
+  useEffect(() => {
+    const newQueue = getInitialQueueData(runId);
+    setQueue(newQueue);
+    setUserQueueEntry(null);
+    setJoinRequests([]);
+  }, [runId]);
 
   const claimNext = useCallback(() => {
     if (!currentUser) return;
@@ -85,6 +247,7 @@ export function useQueue(runId: string) {
   }, [userQueueEntry]);
 
   const requestToJoin = useCallback((queueEntryId: string) => {
+    if (!currentUser) return;
     const newRequest: JoinRequest = {
       id: `jr-${Date.now()}`,
       queueEntryId,
