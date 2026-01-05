@@ -1,4 +1,5 @@
 import { Run } from '@/types';
+import { useAuth } from '@/contexts/AuthContext';
 import { Header } from '@/components/Header';
 import { CourtSelector } from '@/components/CourtSelector';
 import { CourtView } from '@/pages/CourtView';
@@ -95,13 +96,8 @@ function getCourtsForGym(gym: 'PAC' | 'CIF'): Run[] {
   }
 }
 
-const mockUser = {
-  id: 'user-1',
-  name: 'Marcus Johnson',
-  email: 'marcus@university.edu',
-};
-
 export function GymView({ gym, onBack }: GymViewProps) {
+  const { user } = useAuth();
   const [selectedRun, setSelectedRun] = useState<Run | null>(null);
   const courts = getCourtsForGym(gym);
 
@@ -119,7 +115,7 @@ export function GymView({ gym, onBack }: GymViewProps) {
       <Header
         title={gym}
         subtitle="Select a court"
-        user={mockUser}
+        user={user || undefined}
         showBack
         onBack={onBack}
       />

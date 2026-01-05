@@ -1,6 +1,16 @@
 import { User } from '@/types';
-import { ChevronLeft, User as UserIcon } from 'lucide-react';
+import { ChevronLeft, User as UserIcon, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { useAuth } from '@/contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 interface HeaderProps {
   title: string;
@@ -11,6 +21,14 @@ interface HeaderProps {
 }
 
 export function Header({ title, subtitle, user, showBack, onBack }: HeaderProps) {
+  const { signOut } = useAuth();
+  const navigate = useNavigate();
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate('/login');
+  };
+
   return (
     <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-lg border-b border-border/50">
       <div className="flex items-center justify-between p-4">
@@ -29,15 +47,32 @@ export function Header({ title, subtitle, user, showBack, onBack }: HeaderProps)
         </div>
 
         {user && (
-          <div className="flex items-center gap-3">
-            <div className="text-right hidden sm:block">
-              <div className="text-sm font-medium text-foreground">{user.name}</div>
-              <div className="text-xs text-muted-foreground">{user.email}</div>
-            </div>
-            <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-              <UserIcon className="w-5 h-5 text-primary" />
-            </div>
-          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="flex items-center gap-3 h-auto p-2">
+                <div className="text-right hidden sm:block">
+                  <div className="text-sm font-medium text-foreground">{user.name}</div>
+                  <div className="text-xs text-muted-foreground">{user.email}</div>
+                </div>
+                <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+                  <UserIcon className="w-5 h-5 text-primary" />
+                </div>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuLabel>
+                <div className="flex flex-col space-y-1">
+                  <p className="text-sm font-medium">{user.name}</p>
+                  <p className="text-xs text-muted-foreground">{user.email}</p>
+                </div>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer">
+                <LogOut className="mr-2 h-4 w-4" />
+                <span>Sign out</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       </div>
     </header>

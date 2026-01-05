@@ -83,7 +83,7 @@ export function CourtView({ run, onBack }: CourtViewProps) {
                 key={entry.id}
                 entry={entry}
                 position={index}
-                isCurrentUser={entry.captain.id === currentUser.id}
+                isCurrentUser={currentUser ? entry.captain.id === currentUser.id : false}
                 onRequestJoin={() => requestToJoin(entry.id)}
               />
             ))}

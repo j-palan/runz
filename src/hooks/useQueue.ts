@@ -1,16 +1,9 @@
 import { useState, useCallback } from 'react';
 import { QueueEntry, User, JoinRequest } from '@/types';
+import { useAuth } from '@/contexts/AuthContext';
 
-// Mock current user
-const mockCurrentUser: User = {
-  id: 'user-1',
-  name: 'Marcus Johnson',
-  email: 'marcus@university.edu',
-};
-
-// Mock data for demo
+// Mock data for demo (other users in queue)
 const mockUsers: User[] = [
-  mockCurrentUser,
   { id: 'user-2', name: 'DeShawn Williams', email: 'deshawn@university.edu' },
   { id: 'user-3', name: 'Tyler Chen', email: 'tyler@university.edu' },
   { id: 'user-4', name: 'Jamal Brown', email: 'jamal@university.edu' },
@@ -19,6 +12,7 @@ const mockUsers: User[] = [
 ];
 
 export function useQueue(runId: string) {
+  const { user: currentUser } = useAuth();
   const [queue, setQueue] = useState<QueueEntry[]>([
     {
       id: 'q-1',
@@ -50,9 +44,8 @@ export function useQueue(runId: string) {
   const [joinRequests, setJoinRequests] = useState<JoinRequest[]>([]);
   const [userQueueEntry, setUserQueueEntry] = useState<QueueEntry | null>(null);
 
-  const currentUser = mockCurrentUser;
-
   const claimNext = useCallback(() => {
+    if (!currentUser) return;
     const newEntry: QueueEntry = {
       id: `q-${Date.now()}`,
       runId,

@@ -1,18 +1,14 @@
 import { useState } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
 import { Header } from '@/components/Header';
 import { Card, CardContent } from '@/components/ui/card';
 import { Building2 } from 'lucide-react';
 import { GymView } from '@/pages/GymView';
 
-const mockUser = {
-  id: 'user-1',
-  name: 'Marcus Johnson',
-  email: 'marcus@university.edu',
-};
-
 type Gym = 'PAC' | 'CIF' | null;
 
 const Index = () => {
+  const { user } = useAuth();
   const [selectedGym, setSelectedGym] = useState<Gym>(null);
 
   if (selectedGym) {
@@ -29,7 +25,7 @@ const Index = () => {
       <Header
         title="RUNZ"
         subtitle="Find your next run"
-        user={mockUser}
+        user={user || undefined}
       />
 
       <main className="container max-w-lg mx-auto p-4 space-y-6">
