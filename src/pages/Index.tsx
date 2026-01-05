@@ -1,36 +1,8 @@
 import { useState } from 'react';
-import { Run } from '@/types';
 import { Header } from '@/components/Header';
-import { CourtSelector } from '@/components/CourtSelector';
-import { CourtView } from '@/pages/CourtView';
-
-// Mock data
-const mockRuns: Run[] = [
-  {
-    id: 'run-1',
-    location: 'Student Recreation Center',
-    courtName: 'Main Court',
-    active: true,
-    playerCount: 8,
-    maxPlayers: 10,
-  },
-  {
-    id: 'run-2',
-    location: 'Student Recreation Center',
-    courtName: 'Court 2',
-    active: true,
-    playerCount: 6,
-    maxPlayers: 10,
-  },
-  {
-    id: 'run-3',
-    location: 'North Campus Gym',
-    courtName: 'Full Court',
-    active: false,
-    playerCount: 0,
-    maxPlayers: 10,
-  },
-];
+import { Card, CardContent } from '@/components/ui/card';
+import { Building2 } from 'lucide-react';
+import { GymView } from '@/pages/GymView';
 
 const mockUser = {
   id: 'user-1',
@@ -38,14 +10,16 @@ const mockUser = {
   email: 'marcus@university.edu',
 };
 
-const Index = () => {
-  const [selectedRun, setSelectedRun] = useState<Run | null>(null);
+type Gym = 'PAC' | 'CIF' | null;
 
-  if (selectedRun) {
+const Index = () => {
+  const [selectedGym, setSelectedGym] = useState<Gym>(null);
+
+  if (selectedGym) {
     return (
-      <CourtView 
-        run={selectedRun} 
-        onBack={() => setSelectedRun(null)} 
+      <GymView 
+        gym={selectedGym} 
+        onBack={() => setSelectedGym(null)} 
       />
     );
   }
@@ -69,16 +43,52 @@ const Index = () => {
           </p>
         </div>
 
-        {/* Court selection */}
+        {/* Gym selection */}
         <section>
           <h3 className="font-display text-xl text-foreground mb-4 px-1">
-            Active Courts
+            Select a Gym
           </h3>
-          <CourtSelector
-            runs={mockRuns}
-            selectedRun={selectedRun}
-            onSelectRun={setSelectedRun}
-          />
+          <div className="space-y-3">
+            <Card 
+              variant="queue"
+              className="cursor-pointer transition-all duration-300 hover:ring-2 hover:ring-primary hover:border-primary/50"
+              onClick={() => setSelectedGym('PAC')}
+            >
+              <CardContent className="p-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-xl flex items-center justify-center bg-primary/20">
+                    <Building2 className="w-7 h-7 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="font-display text-xl text-foreground">PAC</h3>
+                    <div className="text-sm text-muted-foreground">
+                      2 main courts • 4 side courts
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card 
+              variant="queue"
+              className="cursor-pointer transition-all duration-300 hover:ring-2 hover:ring-primary hover:border-primary/50"
+              onClick={() => setSelectedGym('CIF')}
+            >
+              <CardContent className="p-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-xl flex items-center justify-center bg-primary/20">
+                    <Building2 className="w-7 h-7 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="font-display text-xl text-foreground">CIF</h3>
+                    <div className="text-sm text-muted-foreground">
+                      3 gyms
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </section>
       </main>
     </div>
