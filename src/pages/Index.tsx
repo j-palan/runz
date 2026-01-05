@@ -27,7 +27,7 @@ const Index = () => {
   return (
     <div className="min-h-screen court-pattern">
       <Header
-        title="PICKUP"
+        title="RUNZ"
         subtitle="Find your next run"
         user={mockUser}
       />
@@ -36,7 +36,7 @@ const Index = () => {
         {/* Hero section */}
         <div className="text-center py-8 animate-slide-up">
           <h2 className="font-display text-5xl sm:text-6xl text-foreground mb-2">
-            I'M <span className="text-primary">NEXT</span>
+            I GOT<span className="text-primary"> NEXT</span>
           </h2>
           <p className="text-muted-foreground max-w-xs mx-auto">
             No more arguing. No more cutting. Just tap and play.
