@@ -34,9 +34,10 @@ const Index = () => {
           <h2 className="font-display text-5xl sm:text-6xl text-foreground mb-2">
             I GOT<span className="text-primary"> NEXT</span>
           </h2>
-          <p className="text-muted-foreground max-w-xs mx-auto">
-            No more arguing. No more cutting. Just tap and play.
-          </p>
+          <div className="text-muted-foreground max-w-xs mx-auto space-y-1">
+            <p>No more arguing. No more cutting.</p>
+            <p>Just tap and play.</p>
+          </div>
         </div>
 
         {/* Gym selection */}

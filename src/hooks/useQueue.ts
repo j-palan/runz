@@ -294,6 +294,26 @@ export function useQueue(runId: string) {
     setQueue((prev) => prev.slice(1));
   }, []);
 
+  const endGame = useCallback(() => {
+    // Remove the first team (currently playing) from the queue
+    setQueue((prev) => {
+      const newQueue = prev.slice(1);
+      // If the user was on the team that just finished, clear their queue entry
+      if (userQueueEntry && prev[0]?.id === userQueueEntry.id) {
+        setUserQueueEntry(null);
+      }
+      return newQueue;
+    });
+  }, [userQueueEntry]);
+
+  // Get the currently playing team (first locked team in queue)
+  const currentPlayingTeam = queue.length > 0 && queue[0].locked ? queue[0] : null;
+  
+  // Check if current user is on the currently playing team
+  const isOnPlayingTeam = currentPlayingTeam && currentUser
+    ? currentPlayingTeam.teamMembers.some(member => member.user.id === currentUser.id)
+    : false;
+
   const pendingRequests = joinRequests.filter(
     (r) => r.queueEntryId === userQueueEntry?.id && r.status === 'pending'
   );
@@ -303,11 +323,14 @@ export function useQueue(runId: string) {
     currentUser,
     userQueueEntry,
     pendingRequests,
+    currentPlayingTeam,
+    isOnPlayingTeam,
     claimNext,
     leaveQueue,
     lockTeam,
     requestToJoin,
     acceptRequest,
     advanceQueue,
+    endGame,
   };
 }

@@ -5,8 +5,9 @@ import { QueueEntry } from '@/components/QueueEntry';
 import { TeamBuilder } from '@/components/TeamBuilder';
 import { NextButton } from '@/components/NextButton';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { useQueue } from '@/hooks/useQueue';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Trophy, X } from 'lucide-react';
 
 interface CourtViewProps {
   run: Run;
@@ -19,12 +20,15 @@ export function CourtView({ run, onBack }: CourtViewProps) {
     currentUser,
     userQueueEntry,
     pendingRequests,
+    currentPlayingTeam,
+    isOnPlayingTeam,
     claimNext,
     leaveQueue,
     lockTeam,
     requestToJoin,
     acceptRequest,
     advanceQueue,
+    endGame,
   } = useQueue(run.id);
 
   const isInQueue = !!userQueueEntry;
@@ -59,24 +63,69 @@ export function CourtView({ run, onBack }: CourtViewProps) {
 
       <main className="container max-w-lg mx-auto p-4 space-y-6">
         {/* Current game status */}
-        <div className="text-center py-6">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/20 text-primary">
-            <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-            <span className="text-sm font-medium">Game in progress</span>
-          </div>
-        </div>
+        {currentPlayingTeam ? (
+          <div className="space-y-4">
+            <div className="text-center py-4">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/20 text-primary">
+                <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                <span className="text-sm font-medium">Game in progress</span>
+              </div>
+            </div>
 
-        {/* Host controls (demo) */}
-        <div className="flex justify-center">
-          <Button 
-            variant="outline" 
-            size="sm"
-            onClick={advanceQueue}
-            className="text-muted-foreground"
-          >
-            Advance Queue <ChevronRight className="w-4 h-4 ml-1" />
-          </Button>
-        </div>
+            {/* Currently playing team card */}
+            <Card variant="locked" className="border-2 border-primary/50">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center">
+                      <Trophy className="w-6 h-6 text-primary" />
+                    </div>
+                    <div>
+                      <div className="font-semibold text-foreground">
+                        {currentPlayingTeam.captain.name.split(' ')[0]}'s Team
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        Currently playing
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex gap-2 mt-4">
+                  {currentPlayingTeam.teamMembers.map((member) => (
+                    <div
+                      key={member.id}
+                      className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-sm font-medium text-secondary-foreground border-2 border-background"
+                      title={member.user.name}
+                    >
+                      {member.user.name.charAt(0)}
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* End Game button - only visible to players on the current team */}
+            {isOnPlayingTeam && (
+              <div className="flex justify-center">
+                <Button 
+                  variant="destructive" 
+                  size="lg"
+                  onClick={endGame}
+                  className="w-full max-w-sm"
+                >
+                  <X className="w-5 h-5 mr-2" />
+                  End Game
+                </Button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="text-center py-6">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-muted text-muted-foreground">
+              <span className="text-sm font-medium">No game in progress</span>
+            </div>
+          </div>
+        )}
 
         {/* Team builder (if in queue) */}
         {userQueueEntry && (
