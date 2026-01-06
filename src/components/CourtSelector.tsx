@@ -18,45 +18,49 @@ export function CourtSelector({ runs, selectedRun, onSelectRun }: CourtSelectorP
           key={run.id}
           variant="queue"
           className={cn(
-            "cursor-pointer transition-all duration-300",
-            selectedRun?.id === run.id && "ring-2 ring-primary border-primary/50"
+            "cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-xl active:scale-[0.98]",
+            selectedRun?.id === run.id && "ring-2 ring-primary border-primary",
+            run.active ? "bg-gradient-to-br from-card to-card/50" : "bg-card/30"
           )}
           onClick={() => onSelectRun(run)}
         >
-          <CardContent className="p-4">
+          <CardContent className="p-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <div className={cn(
-                  "w-14 h-14 rounded-xl flex items-center justify-center",
-                  run.active ? "bg-primary/20" : "bg-muted"
-                )}>
-                  {run.active ? (
-                    <Flame className="w-7 h-7 text-primary" />
-                  ) : (
-                    <MapPin className="w-7 h-7 text-muted-foreground" />
+                <div className="relative">
+                  <div className={cn(
+                    "w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg",
+                    run.active 
+                      ? "bg-gradient-to-br from-primary to-primary/80" 
+                      : "bg-muted"
+                  )}>
+                    {run.active ? (
+                      <Flame className="w-7 h-7 text-white" strokeWidth={2.5} />
+                    ) : (
+                      <MapPin className="w-7 h-7 text-muted-foreground" strokeWidth={2} />
+                    )}
+                  </div>
+                  {run.active && (
+                    <div className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full border-2 border-card animate-pulse"></div>
                   )}
                 </div>
                 <div>
-                  <h3 className="font-display text-xl text-foreground">{run.courtName}</h3>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <MapPin className="w-4 h-4" />
-                    {run.location}
-                  </div>
+                  <h3 className="font-display text-2xl font-black text-foreground tracking-tight">{run.courtName}</h3>
+                  {run.active && (
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10">
+                        <Users className="w-3 h-3 text-primary" strokeWidth={3} />
+                        <span className="text-xs font-bold text-primary">{run.playerCount}</span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
 
-              <div className="text-right">
-                {run.active ? (
-                  <>
-                    <div className="flex items-center gap-1 text-primary font-semibold">
-                      <Users className="w-4 h-4" />
-                      {run.playerCount}
-                    </div>
-                    <div className="text-xs text-muted-foreground">playing now</div>
-                  </>
-                ) : (
-                  <div className="text-muted-foreground text-sm">No active run</div>
-                )}
+              <div className="text-primary">
+                <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
               </div>
             </div>
           </CardContent>

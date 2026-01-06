@@ -120,11 +120,14 @@ export function GymView({ gym, onBack }: GymViewProps) {
         onBack={onBack}
       />
 
-      <main className="container max-w-lg mx-auto p-4 space-y-6">
+      <main className="container max-w-lg mx-auto p-6 space-y-8">
         <section>
-          <h3 className="font-display text-xl text-foreground mb-4 px-1">
-            {gym === 'PAC' ? 'Main Courts' : 'Gyms'}
-          </h3>
+          <div className="flex items-center gap-3 mb-5">
+            <div className="w-1 h-6 bg-primary rounded-full"></div>
+            <h3 className="font-display text-2xl font-black text-foreground tracking-tight">
+              {gym === 'PAC' ? 'MAIN' : 'COURTS'}
+            </h3>
+          </div>
           <CourtSelector
             runs={gym === 'PAC' ? courts.slice(0, 2) : courts}
             selectedRun={selectedRun}
@@ -134,9 +137,12 @@ export function GymView({ gym, onBack }: GymViewProps) {
 
         {gym === 'PAC' && (
           <section>
-            <h3 className="font-display text-xl text-foreground mb-4 px-1">
-              Side Courts
-            </h3>
+            <div className="flex items-center gap-3 mb-5">
+              <div className="w-1 h-6 bg-muted-foreground rounded-full"></div>
+              <h3 className="font-display text-2xl font-black text-foreground tracking-tight">
+                SIDE
+              </h3>
+            </div>
             <CourtSelector
               runs={courts.slice(2)}
               selectedRun={selectedRun}

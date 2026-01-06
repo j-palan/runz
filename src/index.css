@@ -76,13 +76,14 @@
 
   body {
     @apply bg-background text-foreground font-body antialiased;
-    background: var(--gradient-court);
+    background: linear-gradient(135deg, hsl(220, 15%, 8%) 0%, hsl(220, 18%, 10%) 50%, hsl(220, 15%, 8%) 100%);
     min-height: 100vh;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
-    letter-spacing: 0.02em;
+    letter-spacing: -0.02em;
+    font-weight: 900;
   }
 }
 
@@ -116,12 +117,14 @@
   }
 }
 
-/* Court line pattern overlay */
+/* Court line pattern overlay - subtle basketball court aesthetic */
 .court-pattern {
+  position: relative;
   background-image: 
-    linear-gradient(90deg, hsl(var(--court-line) / 0.03) 1px, transparent 1px),
-    linear-gradient(hsl(var(--court-line) / 0.03) 1px, transparent 1px);
-  background-size: 40px 40px;
+    linear-gradient(90deg, hsl(var(--primary) / 0.02) 1px, transparent 1px),
+    linear-gradient(hsl(var(--primary) / 0.02) 1px, transparent 1px),
+    radial-gradient(circle at 50% 50%, hsl(var(--primary) / 0.03) 0%, transparent 70%);
+  background-size: 60px 60px, 60px 60px, 100% 100%;
 }
 
 /* Pulse animation for queue button */

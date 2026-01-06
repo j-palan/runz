@@ -28,59 +28,92 @@ const Index = () => {
         user={user || undefined}
       />
 
-      <main className="container max-w-lg mx-auto p-4 space-y-6">
+      <main className="container max-w-lg mx-auto p-6 space-y-8">
         {/* Hero section */}
-        <div className="text-center py-8 animate-slide-up">
-          <h2 className="font-display text-5xl sm:text-6xl text-foreground mb-2">
-            I GOT<span className="text-primary"> NEXT</span>
-          </h2>
-          <div className="text-muted-foreground max-w-xs mx-auto space-y-1">
-            <p>No more arguing. No more cutting.</p>
-            <p>Just tap and play.</p>
+        <div className="text-center py-12 animate-slide-up">
+          <div className="relative inline-block">
+            <h2 className="font-display text-7xl sm:text-8xl font-black text-white mb-4 tracking-tighter">
+              I GOT
+            </h2>
+            <div className="relative">
+              <h2 className="font-display text-7xl sm:text-8xl font-black text-primary tracking-tighter">
+                NEXT
+              </h2>
+              <div className="absolute -bottom-2 left-0 right-0 h-1 bg-primary/50"></div>
+            </div>
           </div>
         </div>
 
         {/* Gym selection */}
-        <section>
-          <h3 className="font-display text-xl text-foreground mb-4 px-1">
-            Select a Gym
-          </h3>
-          <div className="space-y-3">
+        <section className="space-y-4">
+          <div className="space-y-4">
+            {/* PAC Card */}
             <Card 
               variant="queue"
-              className="cursor-pointer transition-all duration-300 hover:ring-2 hover:ring-primary hover:border-primary/50"
+              className="cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:border-primary active:scale-[0.98] bg-gradient-to-br from-card to-card/50"
               onClick={() => setSelectedGym('PAC')}
             >
-              <CardContent className="p-4">
-                <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 rounded-xl flex items-center justify-center bg-primary/20">
-                    <Building2 className="w-7 h-7 text-primary" />
-                  </div>
-                  <div>
-                    <h3 className="font-display text-xl text-foreground">PAC</h3>
-                    <div className="text-sm text-muted-foreground">
-                      2 main courts • 4 side courts
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-5">
+                    <div className="relative">
+                      <div className="w-16 h-16 rounded-2xl flex items-center justify-center bg-gradient-to-br from-primary to-primary/80 shadow-lg">
+                        <Building2 className="w-9 h-9 text-white" strokeWidth={2.5} />
+                      </div>
+                      <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full border-2 border-card animate-pulse"></div>
                     </div>
+                    <div>
+                      <h3 className="font-display text-3xl font-black text-foreground tracking-tight">PAC</h3>
+                      <div className="flex items-center gap-2 mt-1">
+                        <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10">
+                          <div className="w-1.5 h-1.5 rounded-full bg-primary"></div>
+                          <span className="text-xs font-bold text-primary">2</span>
+                        </div>
+                        <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-muted">
+                          <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground"></div>
+                          <span className="text-xs font-bold text-muted-foreground">4</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-primary">
+                    <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
                   </div>
                 </div>
               </CardContent>
             </Card>
 
+            {/* CIF Card */}
             <Card 
               variant="queue"
-              className="cursor-pointer transition-all duration-300 hover:ring-2 hover:ring-primary hover:border-primary/50"
+              className="cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:border-primary active:scale-[0.98] bg-gradient-to-br from-card to-card/50"
               onClick={() => setSelectedGym('CIF')}
             >
-              <CardContent className="p-4">
-                <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 rounded-xl flex items-center justify-center bg-primary/20">
-                    <Building2 className="w-7 h-7 text-primary" />
-                  </div>
-                  <div>
-                    <h3 className="font-display text-xl text-foreground">CIF</h3>
-                    <div className="text-sm text-muted-foreground">
-                      3 gyms
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-5">
+                    <div className="relative">
+                      <div className="w-16 h-16 rounded-2xl flex items-center justify-center bg-gradient-to-br from-primary to-primary/80 shadow-lg">
+                        <Building2 className="w-9 h-9 text-white" strokeWidth={2.5} />
+                      </div>
+                      <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full border-2 border-card animate-pulse"></div>
                     </div>
+                    <div>
+                      <h3 className="font-display text-3xl font-black text-foreground tracking-tight">CIF</h3>
+                      <div className="flex items-center gap-2 mt-1">
+                        <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10">
+                          <div className="w-1.5 h-1.5 rounded-full bg-primary"></div>
+                          <span className="text-xs font-bold text-primary">3</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-primary">
+                    <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
                   </div>
                 </div>
               </CardContent>

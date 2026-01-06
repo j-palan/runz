@@ -5,26 +5,26 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-semibold ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0 active:scale-[0.98]",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-bold ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0 active:scale-[0.96]",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg rounded-lg",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-lg",
-        outline: "border-2 border-border bg-transparent hover:bg-secondary hover:text-secondary-foreground rounded-lg",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80 rounded-lg",
-        ghost: "hover:bg-secondary hover:text-secondary-foreground rounded-lg",
+        default: "bg-gradient-to-br from-primary to-primary/90 text-white hover:from-primary/90 hover:to-primary/80 shadow-xl rounded-2xl",
+        destructive: "bg-gradient-to-br from-destructive to-destructive/90 text-white hover:from-destructive/90 hover:to-destructive/80 shadow-xl rounded-2xl",
+        outline: "border-2 border-primary/30 bg-transparent hover:bg-primary/10 hover:border-primary rounded-2xl",
+        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80 rounded-2xl",
+        ghost: "hover:bg-primary/10 hover:text-primary rounded-2xl",
         link: "text-primary underline-offset-4 hover:underline",
         // Custom variants for the app
-        next: "gradient-primary text-primary-foreground font-display text-2xl tracking-wider shadow-glow animate-queue-pulse hover:shadow-[0_4px_30px_hsl(24,95%,53%/0.6)] rounded-2xl",
-        locked: "bg-success text-success-foreground font-display text-xl tracking-wider animate-locked-glow rounded-xl",
-        action: "bg-secondary text-secondary-foreground hover:bg-primary hover:text-primary-foreground rounded-lg",
+        next: "bg-gradient-to-r from-primary via-primary to-orange-600 text-white font-display tracking-tight shadow-[0_0_40px_hsl(24,95%,53%/0.5)] hover:shadow-[0_0_60px_hsl(24,95%,53%/0.7)] rounded-2xl border-2 border-primary/20",
+        locked: "bg-gradient-to-br from-success to-success/90 text-white font-display shadow-[0_0_30px_hsl(142,72%,45%/0.4)] rounded-2xl",
+        action: "bg-primary/10 text-primary hover:bg-primary hover:text-white font-bold rounded-xl border border-primary/30",
       },
       size: {
         default: "h-12 px-6 py-3",
-        sm: "h-10 rounded-md px-4",
+        sm: "h-9 px-4 text-xs",
         lg: "h-14 px-8",
-        xl: "h-20 px-10",
+        xl: "h-20 px-12",
         icon: "h-12 w-12",
       },
     },
