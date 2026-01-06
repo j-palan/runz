@@ -15,4 +15,7 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  optimizeDeps: {
+    include: ["@mui/icons-material", "@emotion/styled", "@emotion/react"],
+  },
 }));
