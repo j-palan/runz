@@ -1,5 +1,5 @@
 import { User } from '@/types';
-import { ChevronLeft, User as UserIcon, LogOut, BarChart3 } from 'lucide-react';
+import { ChevronLeft, User as UserIcon, LogOut, BarChart3, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -36,28 +36,18 @@ export function Header({ title, subtitle, user, showBack, onBack }: HeaderProps)
 
   return (
     <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-xl border-b border-primary/10">
-      <div className="flex items-center justify-between p-4">
-        <div className="flex items-center gap-3">
+      <div className="relative flex items-center justify-between p-4">
+        <div className="flex items-center gap-3 z-10">
           {/* Basketball Icon - Home Button */}
           <button
             onClick={handleHomeClick}
-            className="w-10 h-10 flex items-center justify-center hover:scale-110 transition-transform text-primary"
+            className="w-15 h-15 flex items-center justify-center hover:scale-110 transition-transform"
           >
-            <svg 
-              width="32" 
-              height="32" 
-              viewBox="0 0 24 24" 
-              fill="none" 
-              stroke="currentColor" 
-              strokeWidth="2" 
-              strokeLinecap="round" 
-              strokeLinejoin="round"
-              className="text-primary"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <path d="M12 2 L12 22 M2 12 L22 12" />
-              <path d="M7 7 Q12 12 17 17 M17 7 Q12 12 7 17" />
-            </svg>
+            <img 
+              src="/basketball-aesthetic-ball-24162.svg" 
+              alt="Home" 
+              className="w-16 h-16"
+            />
           </button>
           
           {showBack && (
@@ -72,13 +62,13 @@ export function Header({ title, subtitle, user, showBack, onBack }: HeaderProps)
           )}
         </div>
 
-        {/* Centered Title */}
-        <div className="flex-1 text-center">
+        {/* Centered Title - Absolutely positioned for true center */}
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <h1 className="font-display text-3xl font-black text-foreground tracking-tighter">{title}</h1>
         </div>
 
         {/* Right side - User or spacer */}
-        <div className="w-10">
+        <div className="z-10">
 
           {user && (
             <DropdownMenu>
@@ -97,6 +87,13 @@ export function Header({ title, subtitle, user, showBack, onBack }: HeaderProps)
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator className="bg-border/50" />
+                <DropdownMenuItem 
+                  onClick={() => navigate('/active-players')} 
+                  className="cursor-pointer hover:bg-primary/10"
+                >
+                  <Users className="mr-2 h-4 w-4" />
+                  <span>Active Players</span>
+                </DropdownMenuItem>
                 <DropdownMenuItem 
                   onClick={() => navigate('/profile')} 
                   className="cursor-pointer hover:bg-primary/10"

@@ -184,6 +184,23 @@ function getInitialQueueData(runId: string): QueueEntry[] {
         ],
       },
     ];
+  } else if (runId === 'pac-side-4') {
+    // Side Court 4 - team of 3 waiting for 1 more player, ready to start
+    return [
+      {
+        id: 'q-pac-side-4-1',
+        runId,
+        captain: mockUsers[0], // DeShawn Williams
+        createdAt: new Date(now - 1000 * 60 * 5),
+        locked: false,
+        maxSize: 4,
+        teamMembers: [
+          { id: 'tm-side4-1', queueEntryId: 'q-pac-side-4-1', user: mockUsers[0], joinedAt: new Date(now - 1000 * 60 * 5) },
+          { id: 'tm-side4-2', queueEntryId: 'q-pac-side-4-1', user: mockUsers[1], joinedAt: new Date(now - 1000 * 60 * 4) },
+          { id: 'tm-side4-3', queueEntryId: 'q-pac-side-4-1', user: mockUsers[2], joinedAt: new Date(now - 1000 * 60 * 3) },
+        ],
+      },
+    ];
   }
   
   // Default: empty queue for other courts
@@ -258,6 +275,41 @@ export function useQueue(runId: string) {
     setJoinRequests((prev) => [...prev, newRequest]);
   }, [currentUser]);
 
+  // Direct join team (for teams that need 1 more player)
+  const joinTeam = useCallback((queueEntryId: string) => {
+    if (!currentUser) return;
+    
+    const targetEntry = queue.find(q => q.id === queueEntryId);
+    if (!targetEntry || targetEntry.teamMembers.length >= targetEntry.maxSize) return;
+    
+    const newMember = {
+      id: `tm-${Date.now()}`,
+      queueEntryId,
+      user: currentUser,
+      joinedAt: new Date(),
+    };
+
+    setQueue((prev) =>
+      prev.map((q) => {
+        if (q.id === queueEntryId) {
+          const updatedMembers = [...q.teamMembers, newMember];
+          // Auto-lock if team is full
+          const shouldLock = updatedMembers.length >= q.maxSize;
+          return { ...q, teamMembers: updatedMembers, locked: shouldLock };
+        }
+        return q;
+      })
+    );
+
+    // Set as user's queue entry
+    const updatedEntry = {
+      ...targetEntry,
+      teamMembers: [...targetEntry.teamMembers, newMember],
+      locked: targetEntry.teamMembers.length + 1 >= targetEntry.maxSize,
+    };
+    setUserQueueEntry(updatedEntry);
+  }, [currentUser, queue]);
+
   const acceptRequest = useCallback((requestId: string) => {
     const request = joinRequests.find((r) => r.id === requestId);
     if (!request || !userQueueEntry) return;
@@ -329,6 +381,7 @@ export function useQueue(runId: string) {
     leaveQueue,
     lockTeam,
     requestToJoin,
+    joinTeam,
     acceptRequest,
     advanceQueue,
     endGame,

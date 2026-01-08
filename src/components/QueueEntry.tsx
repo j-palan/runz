@@ -9,9 +9,10 @@ interface QueueEntryProps {
   position: number;
   isCurrentUser: boolean;
   onRequestJoin?: () => void;
+  onJoinTeam?: () => void;
 }
 
-export function QueueEntry({ entry, position, isCurrentUser, onRequestJoin }: QueueEntryProps) {
+export function QueueEntry({ entry, position, isCurrentUser, onRequestJoin, onJoinTeam }: QueueEntryProps) {
   const openSlots = entry.maxSize - entry.teamMembers.length;
   const waitTime = Math.floor((Date.now() - entry.createdAt.getTime()) / 1000 / 60);
 
@@ -68,14 +69,25 @@ export function QueueEntry({ entry, position, isCurrentUser, onRequestJoin }: Qu
 
           {/* Action button for non-locked teams */}
           {!entry.locked && openSlots > 0 && !isCurrentUser && (
-            <Button 
-              variant="action" 
-              size="sm"
-              onClick={onRequestJoin}
-              className="font-bold"
-            >
-              +{openSlots}
-            </Button>
+            openSlots === 1 && onJoinTeam ? (
+              <Button 
+                variant="next" 
+                size="sm"
+                onClick={onJoinTeam}
+                className="font-bold px-4"
+              >
+                JOIN
+              </Button>
+            ) : (
+              <Button 
+                variant="action" 
+                size="sm"
+                onClick={onRequestJoin}
+                className="font-bold"
+              >
+                +{openSlots}
+              </Button>
+            )
           )}
         </div>
 

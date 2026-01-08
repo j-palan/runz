@@ -2,16 +2,34 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useParams, useNavigate } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import Index from "./pages/Index";
 import { Login } from "./pages/Login";
 import { Signup } from "./pages/Signup";
 import { Profile } from "./pages/Profile";
+import { ActivePlayers } from "./pages/ActivePlayers";
+import { GymView } from "./pages/GymView";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
+
+// Wrapper component for GymView to handle route params
+function GymRoute() {
+  const navigate = useNavigate();
+  const { gym: gymParam } = useParams<{ gym: string }>();
+  const gym = (gymParam?.toUpperCase() === 'PAC' || gymParam?.toUpperCase() === 'CIF') 
+    ? gymParam.toUpperCase() as 'PAC' | 'CIF'
+    : 'PAC';
+  
+  return (
+    <GymView 
+      gym={gym} 
+      onBack={() => navigate('/')} 
+    />
+  );
+}
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -36,6 +54,22 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <Profile />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/active-players"
+              element={
+                <ProtectedRoute>
+                  <ActivePlayers />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/gym/:gym"
+              element={
+                <ProtectedRoute>
+                  <GymRoute />
                 </ProtectedRoute>
               }
             />

@@ -60,8 +60,8 @@ function getCourtsForGym(gym: 'PAC' | 'CIF'): Run[] {
         id: 'pac-side-4',
         location: 'PAC',
         courtName: 'Side Court 4',
-        active: false,
-        playerCount: 0,
+        active: true,
+        playerCount: 3,
         maxPlayers: 10,
       },
     ];
@@ -150,6 +150,7 @@ export function GymView({ gym, onBack }: GymViewProps) {
             />
           </section>
         )}
+
       </main>
     </div>
   );

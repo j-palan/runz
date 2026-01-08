@@ -55,7 +55,7 @@ const Index = () => {
             >
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-5">
+                  <div className="flex items-center gap-7">
                     <div className="relative">
                       <div className="w-16 h-16 rounded-2xl flex items-center justify-center bg-gradient-to-br from-primary to-primary/80 shadow-lg">
                         <Building2 className="w-9 h-9 text-white" strokeWidth={2.5} />
@@ -68,10 +68,6 @@ const Index = () => {
                         <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10">
                           <div className="w-1.5 h-1.5 rounded-full bg-primary"></div>
                           <span className="text-xs font-bold text-primary">2</span>
-                        </div>
-                        <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-muted">
-                          <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground"></div>
-                          <span className="text-xs font-bold text-muted-foreground">4</span>
                         </div>
                       </div>
                     </div>
@@ -93,7 +89,7 @@ const Index = () => {
             >
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-5">
+                  <div className="flex items-center gap-7">
                     <div className="relative">
                       <div className="w-16 h-16 rounded-2xl flex items-center justify-center bg-gradient-to-br from-primary to-primary/80 shadow-lg">
                         <Building2 className="w-9 h-9 text-white" strokeWidth={2.5} />

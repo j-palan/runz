@@ -1,18 +1,32 @@
 import { useState } from 'react';
-import { Run } from '@/types';
+import { Run, User } from '@/types';
 import { Header } from '@/components/Header';
 import { QueueEntry } from '@/components/QueueEntry';
 import { TeamBuilder } from '@/components/TeamBuilder';
 import { NextButton } from '@/components/NextButton';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
 import { useQueue } from '@/hooks/useQueue';
-import { ChevronRight, Trophy, X } from 'lucide-react';
+import { ChevronRight, Trophy, X, ThumbsUp, ThumbsDown, Clock, Star, Sparkles } from 'lucide-react';
 
 interface CourtViewProps {
   run: Run;
   onBack: () => void;
 }
+
+// Rating options
+const ratingOptions = [
+  { id: 'good', emoji: '👍', label: 'Good teammate', color: 'bg-green-500/20 border-green-500/50 hover:bg-green-500/30' },
+  { id: 'ballhog', emoji: '👎', label: 'Ball hog / toxic', color: 'bg-red-500/20 border-red-500/50 hover:bg-red-500/30' },
+  { id: 'leaves', emoji: '⏱', label: 'Leaves early', color: 'bg-yellow-500/20 border-yellow-500/50 hover:bg-yellow-500/30' },
+];
 
 export function CourtView({ run, onBack }: CourtViewProps) {
   const {
@@ -26,12 +40,63 @@ export function CourtView({ run, onBack }: CourtViewProps) {
     leaveQueue,
     lockTeam,
     requestToJoin,
+    joinTeam,
     acceptRequest,
     advanceQueue,
     endGame,
   } = useQueue(run.id);
 
   const isInQueue = !!userQueueEntry;
+  
+  // Rating modal states
+  const [showRatingModal, setShowRatingModal] = useState(false);
+  const [showXPReward, setShowXPReward] = useState(false);
+  const [teammateToRate, setTeammateToRate] = useState<User | null>(null);
+  const [selectedRating, setSelectedRating] = useState<string | null>(null);
+  const [xpEarned] = useState(50); // Base XP for completing a run
+
+  // Handle end run - shows rating modal first
+  const handleEndRun = () => {
+    if (currentPlayingTeam && currentUser) {
+      // Pick a random teammate (not the current user) to rate
+      const teammates = currentPlayingTeam.teamMembers
+        .filter(m => m.user.id !== currentUser.id)
+        .map(m => m.user);
+      
+      if (teammates.length > 0) {
+        const randomTeammate = teammates[Math.floor(Math.random() * teammates.length)];
+        setTeammateToRate(randomTeammate);
+        setShowRatingModal(true);
+      } else {
+        // No teammates to rate, just end the game
+        endGame();
+        setShowXPReward(true);
+      }
+    }
+  };
+
+  // Handle rating submission
+  const handleSubmitRating = () => {
+    setShowRatingModal(false);
+    setSelectedRating(null);
+    setTeammateToRate(null);
+    endGame();
+    setShowXPReward(true);
+  };
+
+  // Handle skip rating
+  const handleSkipRating = () => {
+    setShowRatingModal(false);
+    setSelectedRating(null);
+    setTeammateToRate(null);
+    endGame();
+    setShowXPReward(true);
+  };
+
+  // Close XP reward modal
+  const handleCloseXPReward = () => {
+    setShowXPReward(false);
+  };
 
   if (!currentUser) {
     return (
@@ -110,11 +175,11 @@ export function CourtView({ run, onBack }: CourtViewProps) {
                 <Button 
                   variant="destructive" 
                   size="lg"
-                  onClick={endGame}
+                  onClick={handleEndRun}
                   className="w-full max-w-sm"
                 >
                   <X className="w-5 h-5 mr-2" />
-                  End Game
+                  End Run
                 </Button>
               </div>
             )}
@@ -150,8 +215,9 @@ export function CourtView({ run, onBack }: CourtViewProps) {
                 key={entry.id}
                 entry={entry}
                 position={index}
-                isCurrentUser={entry.captain.id === currentUser.id}
+                isCurrentUser={entry.captain.id === currentUser.id || entry.teamMembers.some(m => m.user.id === currentUser.id)}
                 onRequestJoin={() => requestToJoin(entry.id)}
+                onJoinTeam={() => joinTeam(entry.id)}
               />
             ))}
           </div>
@@ -169,6 +235,96 @@ export function CourtView({ run, onBack }: CourtViewProps) {
       {!isInQueue && (
         <NextButton onClick={claimNext} />
       )}
+
+      {/* Rating Modal */}
+      <Dialog open={showRatingModal} onOpenChange={setShowRatingModal}>
+        <DialogContent className="bg-card border-border/50 max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="font-display text-2xl text-center">
+              Rate Your Teammate
+            </DialogTitle>
+            <DialogDescription className="text-center">
+              How was <span className="font-bold text-foreground">{teammateToRate?.name}</span>?
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-3 py-4">
+            {ratingOptions.map((option) => (
+              <button
+                key={option.id}
+                onClick={() => setSelectedRating(option.id)}
+                className={`w-full p-4 rounded-xl border-2 transition-all duration-200 flex items-center gap-4 ${option.color} ${
+                  selectedRating === option.id 
+                    ? 'ring-2 ring-primary scale-[1.02]' 
+                    : ''
+                }`}
+              >
+                <span className="text-3xl">{option.emoji}</span>
+                <span className="font-bold text-foreground">{option.label}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="flex gap-3">
+            <Button
+              variant="ghost"
+              className="flex-1"
+              onClick={handleSkipRating}
+            >
+              Skip
+            </Button>
+            <Button
+              variant="default"
+              className="flex-1"
+              onClick={handleSubmitRating}
+              disabled={!selectedRating}
+            >
+              Submit
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* XP Reward Modal */}
+      <Dialog open={showXPReward} onOpenChange={setShowXPReward}>
+        <DialogContent className="bg-gradient-to-br from-card to-primary/10 border-primary/30 max-w-sm">
+          <div className="text-center py-6 space-y-6">
+            <div className="relative inline-block">
+              <div className="w-24 h-24 rounded-full bg-gradient-to-br from-primary to-orange-600 flex items-center justify-center mx-auto animate-pulse">
+                <Sparkles className="w-12 h-12 text-white" />
+              </div>
+              <div className="absolute -top-2 -right-2 w-10 h-10 rounded-full bg-green-500 flex items-center justify-center border-4 border-card">
+                <Star className="w-5 h-5 text-white fill-white" />
+              </div>
+            </div>
+            
+            <div>
+              <h2 className="font-display text-3xl font-black text-primary mb-2">
+                RUN COMPLETE!
+              </h2>
+              <p className="text-muted-foreground">Great game! You earned:</p>
+            </div>
+
+            <div className="bg-card/50 rounded-2xl p-6 border border-primary/20">
+              <div className="font-display text-5xl font-black text-primary">
+                +{xpEarned} XP
+              </div>
+              <p className="text-sm text-muted-foreground mt-2">
+                Keep playing to level up!
+              </p>
+            </div>
+
+            <Button
+              variant="default"
+              size="lg"
+              className="w-full"
+              onClick={handleCloseXPReward}
+            >
+              Continue
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
